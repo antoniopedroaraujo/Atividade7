@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos os Produtos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">Loja Natalina &#127876;</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navmenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="vestuario.html">Vestuário</a></li>
+          <li class="nav-item"><a class="nav-link" href="calcados.html">Calçados</a></li>
+          <li class="nav-item"><a class="nav-link" href="acessorios.html">Acessórios de Luxo</a></li>
+          <li class="nav-item"><a class="nav-link active" href="todos.html">Todos os Produtos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <h2 class="text-danger mb-4">Todos os Produtos</h2>
+    <div id="productCarouselContainer"></div>
+  </main>
+
+  <script>
+    async function loadProducts() {
+      const res = await fetch('/api/products?category=all');
+      const products = await res.json();
+      const container = document.getElementById('productCarouselContainer');
+
+      if (!products.length) {
+        container.innerHTML = '<p>Sem produtos disponíveis.</p>';
+        return;
+      }
+
+      const indicators = products.map((_, i) => 
+        `<button type="button" data-bs-target="#productCarousel" data-bs-slide-to="${i}" ${i===0?'class="active"':''}></button>`
+      ).join('');
+
+      const items = products.map((p, i) => `
+        <div class="carousel-item ${i===0?'active':''}">
+          <img src="${p.path}" class="d-block w-100" alt="${p.name}" style="height:420px;object-fit:cover;">
+          <div class="carousel-caption bg-white bg-opacity-75 text-dark rounded p-2 fs-2">
+            <h5>Código: ${p.code}</h5>
+            <p>${p.name}</p>
+            <p><b>DE <s>R$ ${Number(p.originalPrice).toFixed(2)}</s></b> DESCONTO DE R$ ${Number(p.discount).toFixed(2)}!<br>
+              <strong>POR APENAS R$ ${Number(p.finalPrice).toFixed(2)}</strong></p>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-indicators">${indicators}</div>
+          <div class="carousel-inner">${items}</div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+      `;
+
+      new bootstrap.Carousel(document.querySelector('#productCarousel'), {
+        interval: 5000,
+        ride: 'carousel'
+      });
+    }
+
+    loadProducts();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
